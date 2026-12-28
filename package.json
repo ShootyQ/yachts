@@ -8,7 +8,8 @@
     "build": "vite build",
     "start": "node server.js",
     "coast": "node coast.mjs",
-    "check": "node integration.mjs && node smoke.mjs"
+    "check": "node integration.mjs && node smoke.mjs",
+    "pages": "vite build --mode pages --base=/yachts/ --outDir dist-pages"
   },
   "repository": {
     "type": "git",

@@ -28,3 +28,17 @@ test("collection", () => {
   assert.equal(summer(Date.parse("2027-06-01")), true);
   assert.equal(summer(Date.parse("2027-09-01")), false);
 });
+
+import { engine } from "./engine.js";
+test("solo fleet survives a browser storage round trip", async () => {
+  const w = { users: {}, shows: {}, orders: {}, issued: {} };
+  const { act } = engine(w);
+  await act("captain", { action: "join", to: "Monaco" });
+  const uid = w.users.captain.fleet[0].uid;
+  await act("captain", { action: "sail", uid, to: "Miami" });
+  const state = await engine(JSON.parse(JSON.stringify(w))).act("captain", {
+    action: "state",
+  });
+  assert.equal(state.users[0].fleet[0].to, "Miami");
+  assert.ok(state.users[0].fleet[0].end > state.t);
+});

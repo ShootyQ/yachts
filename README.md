@@ -21,3 +21,7 @@ Run a single server process. Set DATABASE_URL for PostgreSQL (single world snaps
 ## Release limits
 
 This is a playable development build. The fleet and show history are public in game. The server serializes writes and broadcasts invalidations for a full snapshot refresh. Use transactional inventory and per-player records, spatial subscriptions and coordinated event processing before horizontal scaling. Validate Stripe and Supabase in staging and add reconciliation, refunds, chargebacks, monitoring, backups, moderation, abuse controls, load tests and applicable consumer protections before taking real payments. The harbors and yachts use procedural variations. Local lighting uses approximate solar time. Arrival messages appear in the running app only.
+
+## GitHub Pages
+
+[Play the solo demo](https://shootyq.github.io/yachts/). The Pages workflow publishes dist-pages on pushes to main. Build locally with `npm run pages`. This build uses the same simulation with browser-local storage. Inventory, events and serial numbers are local to that browser. No payments or connections to the multiplayer service are made.

@@ -29,7 +29,11 @@ import { ports, position, route, catalog, summer } from "./game";
 import { render } from "./scene";
 import "@fontsource-variable/manrope";
 import "./style.css";
-const config = await fetch("/config").then((r) => r.json());
+import { engine } from "./engine";
+const solo = import.meta.env.MODE === "pages";
+const config = solo
+  ? { pay: false }
+  : await fetch("/config").then((r) => r.json());
 let auth,
   token = (localStorage.captain ||= Array.from(
     crypto.getRandomValues(new Uint8Array(32)),
@@ -42,6 +46,18 @@ if (config.url) {
   ).auth;
 }
 async function api(action, data = {}) {
+  if (solo) {
+    const saveKey = "yachts.solo.v1";
+    const world = JSON.parse(localStorage.getItem(saveKey) || "null") ?? {
+      users: {},
+      shows: {},
+      orders: {},
+      issued: {},
+    };
+    const result = await engine(world).act("captain", { action, ...data });
+    localStorage.setItem(saveKey, JSON.stringify(world));
+    return result;
+  }
   const bearer = auth
     ? (await auth.getSession()).data.session?.access_token
     : token;
@@ -100,15 +116,15 @@ function App() {
     }
   }
   useEffect(() => {
-    const socket = io();
-    socket.on("online", count);
-    socket.on("connect", refresh);
-    socket.on("change", refresh);
+    const socket = solo ? null : io();
+    socket?.on("online", count);
+    socket?.on("connect", refresh);
+    socket?.on("change", refresh);
     refresh();
     const a = setInterval(() => tick(Date.now()), 1000),
       c = setInterval(refresh, 30000);
     return () => {
-      socket.disconnect();
+      socket?.disconnect();
       clearInterval(a);
       clearInterval(c);
     };
@@ -279,8 +295,14 @@ function App() {
           ))}
         </nav>
         <button className="live" onClick={() => show("Captains")}>
-          <i /> LIVE <b /> <Users />
-          {online}
+          {solo ? (
+            "SOLO DEMO"
+          ) : (
+            <>
+              <i /> LIVE <b /> <Users />
+              {online}
+            </>
+          )}
         </button>
       </header>
       {!world && (
@@ -569,6 +591,8 @@ function App() {
           {panel === "Shows" && (
             <>
               <p>
+                {solo &&
+                  "Solo preview. Other players and voting require the multiplayer server. "}
                 Enter at the host marina in the 24 hours before opening. Voting
                 lasts one day. One entry and vote per captain. Earliest entry
                 wins ties.
@@ -662,6 +686,11 @@ function App() {
             ) : (
               <>
                 <p>18 m cruiser · Choose your home port</p>
+                {solo && (
+                  <p>
+                    Progress saves in this browser. All purchases are simulated.
+                  </p>
+                )}
                 {choices}
                 <button className="primary" onClick={() => act("join", { to })}>
                   Launch yacht <ChevronRight />
