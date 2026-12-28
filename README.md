@@ -1,0 +1,23 @@
+# Yachts
+
+A shared 3D yacht collection and voyage game. Node 24 and a WebGL2 browser are required.
+
+## Local play
+
+Run `npm ci`, `npm run build`, then `npm start`. Open http://localhost:3000. Rebuild after client changes. The default server stores fleets in fleet.db. Each browser profile gets a separate guest identity. Clearing storage loses that identity. Sandbox orders grant boats without charging. Keep this server private.
+
+Drag the scene to orbit. Use World to switch to the globe, then zoom in for clustered ports. Use Captains (the live count) to find any vessel. Set course dispatches the selected vessel using real elapsed time. A redirect follows the existing lane to its next or previous waypoint. Show registration locks the vessel through voting. The first scheduled founding show is more than 30 days after initialization.
+
+## Verification
+
+- `npm test` checks nautical timing, restart interpolation, redirects, port connectivity and seasonal dates.
+- `npm run coast` samples every used lane against the Natural Earth 1:50m coastline via world-atlas. Panama and Suez canal approaches are exempt. These are approximate game routes, unsuitable for navigation.
+- Start a separate clean instance with `PORT=3101 DB=:memory: node server.js`, then run `npm run check` with Chromium at /usr/bin/chromium. This creates test accounts and consumes a one-of-one edition. Restart that instance before repeating.
+
+## Service configuration
+
+Run a single server process. Set DATABASE_URL for PostgreSQL (single world snapshot). Set SUPABASE_URL and SUPABASE_ANON_KEY together for email magic links and configure the site URL in Supabase. Use a fresh database when changing identity or payment modes. Provide STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET and ORIGIN (the public HTTPS root) together with Supabase to enable Stripe Checkout. Start with test keys. Forward checkout.session.completed and checkout.session.expired to /webhook. Reservations hold inventory until completion or expiration. Seasonal windows apply at checkout creation. NODE_ENV=production requires all services.
+
+## Release limits
+
+This is a playable development build. The fleet and show history are public in game. The server serializes writes and broadcasts invalidations for a full snapshot refresh. Use transactional inventory and per-player records, spatial subscriptions and coordinated event processing before horizontal scaling. Validate Stripe and Supabase in staging and add reconciliation, refunds, chargebacks, monitoring, backups, moderation, abuse controls, load tests and applicable consumer protections before taking real payments. The harbors and yachts use procedural variations. Local lighting uses approximate solar time. Arrival messages appear in the running app only.

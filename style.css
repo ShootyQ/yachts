@@ -1,0 +1,415 @@
+* {
+  box-sizing: border-box;
+}
+body,
+button,
+select,
+input {
+  font:
+    600 14px "Manrope Variable",
+    sans-serif;
+  color: #102d46;
+}
+main,
+#scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(#60bffe, #ceefff 34%, #52d2dd 58%, #0086ac);
+}
+#scene {
+  background: none;
+  touch-action: none;
+  cursor: grab;
+}
+#scene:active {
+  cursor: grabbing;
+}
+.space {
+  background: radial-gradient(#20608a, #062142);
+}
+button,
+select,
+input {
+  border: none;
+  cursor: pointer;
+  background: transparent;
+  border-radius: 13px;
+  padding: 11px 15px;
+  transition: background 0.2s;
+}
+button,
+header,
+nav,
+.brand,
+.location,
+.head,
+.live,
+label,
+.metrics,
+.metrics span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+button {
+  justify-content: center;
+  font-weight: 800;
+}
+button:hover,
+.active,
+.chosen {
+  background: #dcf5f5;
+  color: #007e86;
+}
+button:disabled {
+  opacity: 0.52;
+  cursor: default;
+}
+svg {
+  width: 19px;
+  height: 19px;
+  stroke-width: 2.1;
+  flex-shrink: 0;
+}
+header,
+.location,
+.card,
+.tools,
+aside,
+.welcome,
+.toast {
+  position: absolute;
+}
+header {
+  top: 24px;
+  left: 28px;
+  right: 28px;
+  justify-content: space-between;
+  pointer-events: none;
+}
+header > * {
+  pointer-events: auto;
+}
+.brand,
+nav,
+.live,
+.location,
+.tools,
+section,
+aside,
+.toast,
+.pin {
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 6px 28px #05345421,
+    0 1px 3px #03385812;
+  border: 1px solid #ffffff90;
+}
+nav {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px;
+  border-radius: 20px;
+  gap: 3px;
+  white-space: nowrap;
+}
+nav button.active,
+.tools button.active {
+  background: #102f49;
+  color: white;
+}
+.brand {
+  letter-spacing: 3px;
+  font-weight: 900;
+  font-size: 19px;
+  border-radius: 18px;
+  padding: 11px 17px;
+}
+.brand svg,
+.row > svg:first-child {
+  color: #009699;
+}
+.brand svg {
+  height: 29px;
+  width: 29px;
+}
+.live {
+  font-size: 12px;
+  letter-spacing: 1px;
+  padding: 15px 18px;
+  border-radius: 17px;
+}
+i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background: #10b890;
+  border-radius: 100%;
+  box-shadow: 0 0 0 4px #0fcf9618;
+}
+b {
+  width: 1px;
+  height: 15px;
+  background: #cedee5;
+  margin: 0 5px;
+}
+.location {
+  left: 28px;
+  top: 91px;
+  border-radius: 12px;
+  padding: 9px 14px;
+  font-size: 12px;
+}
+.location svg,
+.metrics svg {
+  width: 16px;
+  color: #008e93;
+}
+.tools,
+aside {
+  right: 28px;
+  bottom: 28px;
+}
+.tools {
+  display: grid;
+  border-radius: 18px;
+  padding: 5px;
+}
+.tools button {
+  padding: 13px;
+}
+section,
+aside {
+  border-radius: 23px;
+  padding: 22px;
+  width: 310px;
+}
+.card,
+.welcome {
+  left: 28px;
+  bottom: 28px;
+}
+label {
+  color: #008678;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+.title,
+h2 {
+  font-size: 27px;
+  font-weight: 850;
+  letter-spacing: -1px;
+  margin: 6px 0 3px;
+}
+.title {
+  padding: 0;
+  justify-content: space-between;
+  width: 100%;
+}
+.title:hover {
+  background: none;
+}
+small,
+p {
+  display: block;
+  color: #557084;
+  font-weight: 600;
+  line-height: 1.65;
+  font-size: 13px;
+}
+.metrics {
+  margin: 14px 0;
+  border-top: 1px solid #dce8ef;
+  padding-top: 13px;
+  gap: 14px;
+}
+.primary {
+  background: #008b8d;
+  color: white;
+  width: 100%;
+  padding: 14px;
+  margin-top: 13px;
+}
+.primary:hover {
+  background: #006c75;
+  color: white;
+}
+aside {
+  width: 354px;
+  max-height: calc(100% - 132px);
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.head {
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.head button {
+  padding: 7px;
+}
+.row {
+  width: 100%;
+  text-align: left;
+  padding: 13px 7px;
+  border-top: 1px solid #e1eaef;
+  justify-content: space-between;
+  gap: 12px;
+}
+.row span {
+  flex: 1;
+}
+.row small {
+  font-size: 11px;
+}
+select,
+input {
+  width: 100%;
+  background: #eef4f7;
+  padding: 11px;
+  height: 44px;
+  margin: 6px 0;
+}
+h3 {
+  margin-bottom: 4px;
+}
+article {
+  border-top: 1px solid #dde6ee;
+  padding-bottom: 12px;
+}
+.toast {
+  left: 50%;
+  bottom: 25px;
+  transform: translateX(-50%);
+  padding: 15px;
+  border-radius: 16px;
+}
+.sticky {
+  position: sticky;
+  bottom: 0;
+}
+.pin {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  font-size: 11px;
+  padding: 5px 9px;
+  border-radius: 20px;
+}
+.pin[hidden] {
+  display: none;
+}
+.vessel {
+  transform: translate(-50%, 10%);
+  background: #103047;
+  color: white;
+}
+@media (max-width: 880px) {
+  header {
+    left: 12px;
+    right: 12px;
+    top: 12px;
+  }
+  .brand,
+  .live {
+    font-size: 12px;
+    padding: 9px 12px;
+  }
+  .brand svg {
+    width: 21px;
+    height: 21px;
+  }
+  nav {
+    top: 51px;
+    border-radius: 15px;
+    max-width: 100%;
+    gap: 0;
+    padding: 3px;
+  }
+  nav button {
+    font-size: 12px;
+    padding: 11px 9px;
+    gap: 4px;
+  }
+  nav svg {
+    width: 16px;
+  }
+  .location {
+    top: 115px;
+    left: 12px;
+    padding: 5px 10px;
+    font-size: 10px;
+  }
+  .card,
+  .welcome {
+    left: 12px;
+    bottom: 12px;
+  }
+  section {
+    padding: 15px;
+    width: min(288px, calc(100vw - 84px));
+  }
+  aside,
+  .tools {
+    right: 12px;
+    bottom: 12px;
+  }
+  aside {
+    width: min(354px, 100vw - 24px);
+    max-height: 58%;
+  }
+  .tools button {
+    padding: 10px;
+  }
+  h2,
+  .title {
+    font-size: 21px;
+  }
+  p,
+  .metrics {
+    margin: 7px 0;
+  }
+  .primary {
+    margin-top: 7px;
+    padding: 11px;
+  }
+}
+.pin.dot {
+  padding: 0;
+  width: 9px;
+  height: 9px;
+  font-size: 0;
+  gap: 0;
+  background: #ffbe52;
+  border: 1px solid white;
+  transform: translate(-50%, -50%);
+  z-index: 0;
+}
+.dot svg {
+  display: none;
+}
+.pin:not(.dot) {
+  z-index: 1;
+}
+.pin.vessel {
+  max-width: 114px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+header,
+.tools,
+section,
+aside,
+.toast,
+.location {
+  z-index: 3;
+}
+.tools,
+.card {
+  z-index: 2;
+}
+.pin:not(.dot):hover {
+  z-index: 2;
+}

@@ -1,0 +1,45 @@
+{
+  "name": "yachts",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node test.js",
+    "build": "vite build",
+    "start": "node server.js",
+    "coast": "node coast.mjs",
+    "check": "node integration.mjs && node smoke.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ShootyQ/yachts.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/ShootyQ/yachts/issues"
+  },
+  "homepage": "https://github.com/ShootyQ/yachts#readme",
+  "dependencies": {
+    "@fastify/static": "^11.0.0",
+    "@fontsource-variable/manrope": "^6.0.0",
+    "@supabase/supabase-js": "^2.121.0",
+    "d3-geo": "^3.1.2",
+    "fastify": "^5.12.10",
+    "lucide-react": "^1.96.0",
+    "pg": "^8.23.1",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "socket.io": "^4.8.4",
+    "socket.io-client": "^4.8.4",
+    "stripe": "^23.4.0",
+    "three": "^0.180.0",
+    "topojson-client": "^3.1.0",
+    "vite": "^8.4.6",
+    "world-atlas": "^2.0.2"
+  }
+}
