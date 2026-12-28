@@ -33,3 +33,11 @@ Launch a starter yacht, then choose **World map**. Drag to pan, pinch or scroll 
 The server shows current fleet data for all players. In the Pages demo, orange traffic is simulated and can be hidden. Locate your yacht with the crosshair and choose **Share voyage** to copy an itinerary. The fragment contains the yacht name, model, destination, departure time and waypoints. It is an unverified snapshot, independent of the multiplayer server. Opening the link calculates the position on that itinerary. Redirecting a vessel requires sharing a fresh link.
 
 Run `node map-check.mjs` against the Pages preview on port 4173 and `node multiplayer-map.mjs` against a clean server on port 3101 for browser checks.
+
+## Piloting into a berth
+
+Each port has 20 fairways (A–T), with 50 assigned berths each. New boats and arrivals receive the first available berth. Excess boats wait at anchor until a departure frees space. Choose **Pilot into berth** on the yacht card. Hold W/Up to approach, Space to brake, A/D or Left/Right to turn at rest, S/Down to reverse. Touch controls work by holding the buttons. Follow the dashed turn, align with the highlighted slip and slow below one knot. Press **Moor yacht** to save. Leaving early discards the maneuver. Departure releases the berth. Practice is optional and departing before mooring remains possible.
+
+The approach uses normalized hull sizes, fixed steps and a bounded fairway. The server replays the helm inputs before accepting a mooring. Only moored neighbors in the nearby stretch are displayed. Pages adds simulated neighbors. Other people's active steering is not streamed. Assignment tests cover 500 and 1,000 berths per port. These are not multiplayer load tests.
+
+Run `node dock-check.mjs` against a Pages preview on port 4191 to exercise the mobile-sized approach and reload.

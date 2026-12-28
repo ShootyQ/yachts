@@ -60,3 +60,68 @@ test("shared tracks carry only validated display data", () => {
   ])
     assert.equal(readVoyage(bad), undefined);
 });
+
+import { allocate, spawn, tick, verify, label } from "./marina.js";
+test("unique berths per port, full harbor and waiting yacht", () => {
+  for (const count of [500, 1000]) {
+    const boats = Array.from({ length: count }, () => ({ to: "Monaco" }));
+    allocate(boats);
+    assert.equal(new Set(boats.map((b) => label(b.berth))).size, count);
+    if (count === 1000) {
+      const extra = { to: "Monaco" },
+        other = { to: "Miami" };
+      allocate([...boats, extra, other]);
+      assert.equal(extra.berth, undefined);
+      assert.equal(other.berth, boats[0].berth);
+      allocate([...boats.slice(1), extra]);
+      assert.equal(extra.berth, boats[0].berth);
+    }
+  }
+});
+const maneuver = (turn) =>
+  [
+    [1, 249],
+    [16, 20],
+    [turn, 45],
+    [1, 148],
+    [16, 20],
+  ].flatMap(([mask, n]) => Array(n).fill(mask));
+test("dock on both sides, reject speed, wrong slip and invalid control input", () => {
+  assert.ok(verify(24, maneuver(8)));
+  assert.ok(verify(25, maneuver(4)));
+  assert.equal(verify(25, maneuver(8)), false);
+  assert.equal(verify(24, maneuver(8).slice(0, -20)), false);
+  assert.equal(verify(24, [99]), false);
+  const p = spawn();
+  for (let i = 0; i < 45; i++) tick(p, 8, 24);
+  for (let i = 0; i < 200; i++) tick(p, 1, 24);
+  assert.ok(p.hit && p.x < 5);
+});
+test("only owner can dock and departure releases slip", async () => {
+  const w = { users: {}, shows: {}, orders: {}, issued: {} },
+    { act } = engine(w);
+  for (const k of ["a", "b"]) await act(k, { action: "join", to: "Monaco" });
+  const b = w.users.a.fleet[0];
+  const req = {
+    action: "dock",
+    uid: b.uid,
+    to: "Monaco",
+    berth: b.berth,
+    inputs: maneuver(8),
+  };
+  await assert.rejects(act("b", req));
+  await assert.rejects(act("a", { ...req, inputs: [] }));
+  await act("a", req);
+  assert.ok(b.moored);
+  await act("a", { action: "sail", uid: b.uid, to: "Miami" });
+  assert.equal(b.berth, undefined);
+  await assert.rejects(act("a", req));
+});
+
+test("heading assist catches late or early release near a right angle", () => {
+  for (const count of [38, 51]) {
+    const log = maneuver(8);
+    log.splice(269, 45, ...Array(count).fill(8));
+    assert.ok(verify(24, log));
+  }
+});

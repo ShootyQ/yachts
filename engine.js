@@ -1,3 +1,4 @@
+import { allocate, verify } from "./marina.js";
 import { ports, catalog, summer, position, route } from "./game.js";
 const randomUUID = () => crypto.randomUUID();
 const day = 86400000,
@@ -110,6 +111,7 @@ export function engine(w, checkout) {
       };
       grant(u, 0, to);
     }
+    allocate(Object.values(w.users).flatMap((u) => u.fleet));
     const shows = events(t);
     w.first ??= shows.find((e) => e.start > t + 30 * day).start;
     if (action === "state")
@@ -127,6 +129,18 @@ export function engine(w, checkout) {
       };
     check(u);
     const b = u.fleet.find((x) => x.uid === uid);
+    if (action === "dock") {
+      check(
+        b &&
+          !b.end &&
+          b.to === to &&
+          Number.isInteger(b.berth) &&
+          request.berth === b.berth &&
+          verify(b.berth, request.inputs),
+        "Return to your assigned berth at low speed",
+      );
+      b.moored = true;
+    }
     if (action === "sail") {
       check(b && keys.includes(to) && (b.end || to !== b.to));
       check(
@@ -135,6 +149,8 @@ export function engine(w, checkout) {
       );
       const trip = route(b, to, t);
       advance(b, t, true);
+      delete b.berth;
+      delete b.moored;
       Object.assign(b, trip);
     }
     if (action === "edit") {

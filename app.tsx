@@ -1,3 +1,5 @@
+import { Pilot } from "./Pilot";
+import { label } from "./marina";
 import React, { useEffect, useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { io } from "socket.io-client";
@@ -166,12 +168,16 @@ function App() {
     window.addEventListener("hashchange", load);
     return () => window.removeEventListener("hashchange", load);
   }, []);
+  const [pilot, setPilot] = useState(false);
+  const sailingIn =
+    pilot && b.mine && !b.end && Number.isInteger(b.berth) && !chart;
   const mapped = chart && !!me;
   useEffect(() => {
-    if (mapped) return;
+    if (mapped || sailingIn) return;
     orbit(false);
     return render(el.current, display, world, s.point, markers, controls);
   }, [
+    sailingIn,
     mapped,
     world,
     display.id,
@@ -208,6 +214,7 @@ function App() {
         location.assign(r.url);
         return;
       }
+      setPilot(false);
       if (action !== "join") mapView(false);
       if (r.uid) select(r.uid);
       await refresh();
@@ -219,6 +226,7 @@ function App() {
             join: "Welcome aboard",
             buy: "Added to your fleet",
             sail: "Course set for " + data.to,
+            dock: "Lines secured · Welcome to " + b.to,
             edit: "Yacht updated",
             vote: "Vote recorded",
             enter: "Berth reserved",
@@ -262,6 +270,17 @@ function App() {
     (new Date(now).getUTCHours() + 24 + Math.round(s.point[0] / 15)) % 24;
   return (
     <main className={world ? "space" : ""}>
+      {sailingIn && (
+        <Pilot
+          boat={b}
+          fleet={fleet}
+          solo={solo}
+          onExit={() => setPilot(false)}
+          save={(inputs) =>
+            act("dock", { uid: b.uid, to: b.to, berth: b.berth, inputs })
+          }
+        />
+      )}
       <div id="scene" ref={el} />
       {mapped && (
         <Chart
@@ -315,7 +334,7 @@ function App() {
             </button>
           ))}
       </div>
-      <header inert={!me}>
+      <header inert={!me || sailingIn}>
         <div className="brand">
           <Sailboat />
           YACHTS
@@ -366,12 +385,18 @@ function App() {
           {seconds} UTC
         </div>
       )}
-      {!panel && me && !mapped && (
+      {!panel && me && !mapped && !sailingIn && (
         <>
           <section className="card">
             <label>
               <i />
-              {s.arrived ? "Docked" : "Under way"}
+              {s.arrived
+                ? b.moored
+                  ? "Docked · " + label(b.berth)
+                  : Number.isInteger(b.berth)
+                    ? "Berth " + label(b.berth) + " reserved"
+                    : "At anchor"
+                : "Under way"}
             </label>
             <button className="title" onClick={() => open("Vessel details")}>
               {b.name}
@@ -380,6 +405,18 @@ function App() {
             <small>
               {d.length} m {d.type} · {current}
             </small>
+            {b.mine && !world && !b.end && Number.isInteger(b.berth) && (
+              <button
+                style={{ width: "100%", background: "#e0f6f2", marginTop: 10 }}
+                onClick={() => {
+                  say("");
+                  setPilot(true);
+                }}
+              >
+                <Anchor />
+                {b.moored ? "Practice docking" : "Pilot into berth"}
+              </button>
+            )}
             <div className="metrics">
               <span>
                 <Navigation />

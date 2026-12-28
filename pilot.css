@@ -1,0 +1,158 @@
+.pilot,
+.waterway {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+}
+.pilot {
+  z-index: 10;
+}
+.pilotHead,
+.instruments,
+.helm,
+.pilotHelp {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pilotHead {
+  top: 18px;
+  left: 20px;
+  right: 20px;
+  align-items: flex-start;
+}
+.pilotHead > div,
+.instruments,
+.pilot button,
+.pilotHelp {
+  background: #fffffff5;
+  box-shadow: 0 5px 22px #05274433;
+  border-radius: 16px;
+}
+.pilotHead > div {
+  padding: 15px 18px;
+  margin-right: auto;
+}
+.pilotHead h2 {
+  font-size: 21px;
+}
+.instruments,
+.pilotHelp {
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.instruments {
+  top: 18px;
+  flex-direction: column;
+  padding: 13px 18px;
+  gap: 5px;
+}
+.instruments span {
+  font-size: 13px;
+  color: #007872;
+}
+.pilot .primary {
+  background: #008b8d;
+  margin-top: 3px;
+}
+.helm {
+  bottom: 22px;
+  left: 20px;
+  right: 20px;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.helm > div {
+  display: flex;
+  gap: 7px;
+}
+.helm button {
+  pointer-events: auto;
+  touch-action: none;
+  flex-direction: column;
+  min-width: 72px;
+  font-size: 12px;
+  padding: 14px 9px;
+}
+.helm svg {
+  width: 24px;
+  height: 24px;
+}
+.helm .pressed,
+.helm button:active {
+  color: white;
+  background: #102e43;
+}
+.pilotHelp {
+  bottom: 32px;
+  padding: 10px;
+  font-size: 12px;
+}
+main:has(.pilot) .toast {
+  z-index: 12;
+}
+@media (max-width: 950px) {
+  .pilotHelp {
+    display: none;
+  }
+  .pilotHead {
+    top: 10px;
+    left: 9px;
+    right: 9px;
+    gap: 5px;
+  }
+  .pilotHead > div {
+    padding: 9px;
+  }
+  .pilotHead h2 {
+    font-size: 16px;
+    max-width: 40vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .pilotHead small,
+  .pilotHead label {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+  .instruments {
+    top: auto;
+    bottom: 97px;
+    padding: 10px;
+  }
+  .instruments span {
+    font-size: 11px;
+  }
+  .helm {
+    bottom: 14px;
+    left: 8px;
+    right: 8px;
+    gap: 2px;
+  }
+  .helm > div {
+    gap: 4px;
+  }
+  .helm button {
+    min-width: 16vw;
+    padding: 11px 3px;
+    font-size: 10px;
+  }
+}
+@media (max-height: 520px) {
+  .instruments {
+    top: 8px;
+    bottom: auto;
+  }
+  .pilotHead small,
+  .pilotHelp {
+    display: none;
+  }
+  .helm button {
+    min-width: 52px;
+  }
+}

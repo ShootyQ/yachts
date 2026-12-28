@@ -44,6 +44,34 @@ function finish() {
   parts = [];
   return m;
 }
+function layer(x, y, l, h, w, c, point = 0, taper = 0.96, z = 0, rotation = 0) {
+  const ring = (l, w) => [
+    [-l, -w * 0.86],
+    [-l * 0.93, -w],
+    [l * 0.32, -w],
+    [l * 0.7, -w * 0.82],
+    [l, -w * (1 - point) * 0.65],
+    [l, w * (1 - point) * 0.65],
+    [l * 0.7, w * 0.82],
+    [l * 0.32, w],
+    [-l * 0.93, w],
+    [-l, w * 0.86],
+  ];
+  const bot = ring(l, w),
+    top = ring(l * taper, w * taper),
+    v = [];
+  for (let i = 0; i < 10; i++) {
+    const j = (i + 1) % 10,
+      A = [bot[i][0], 0, bot[i][1]],
+      B = [bot[j][0], 0, bot[j][1]],
+      C = [top[i][0], h, top[i][1]],
+      D = [top[j][0], h, top[j][1]];
+    v.push(...A, ...C, ...B, ...C, ...D, ...B, 0, h, 0, ...C, ...D);
+  }
+  const g = new T.BufferGeometry();
+  g.setAttribute("position", new T.Float32BufferAttribute(v, 3));
+  add(g, c, x, y, z, rotation);
+}
 function yacht(b) {
   const d = catalog[b.id],
     k = d.type,
@@ -58,34 +86,6 @@ function yacht(b) {
     "#207a72",
     "#364160",
   ][b.id % 6];
-  function layer(x, y, l, h, w, c, point = 0, taper = 0.96) {
-    const ring = (l, w) => [
-      [-l, -w * 0.86],
-      [-l * 0.93, -w],
-      [l * 0.32, -w],
-      [l * 0.7, -w * 0.82],
-      [l, -w * (1 - point) * 0.65],
-      [l, w * (1 - point) * 0.65],
-      [l * 0.7, w * 0.82],
-      [l * 0.32, w],
-      [-l * 0.93, w],
-      [-l, w * 0.86],
-    ];
-    const bot = ring(l, w),
-      top = ring(l * taper, w * taper),
-      v = [];
-    for (let i = 0; i < 10; i++) {
-      const j = (i + 1) % 10,
-        A = [bot[i][0], 0, bot[i][1]],
-        B = [bot[j][0], 0, bot[j][1]],
-        C = [top[i][0], h, top[i][1]],
-        D = [top[j][0], h, top[j][1]];
-      v.push(...A, ...C, ...B, ...C, ...D, ...B, 0, h, 0, ...C, ...D);
-    }
-    const g = new T.BufferGeometry();
-    g.setAttribute("position", new T.Float32BufferAttribute(v, 3));
-    add(g, c, x, y, 0);
-  }
   layer(0, -0.2, 4.62, 0.42, 1.08, trim, 1, 1.05);
   layer(0, 0.21, 4.86, 0.94, 1.14, paint, 1, 1.066);
   layer(0, 1.15, 5.18, 0.07, 1.22, white, 1, 1);
@@ -341,6 +341,39 @@ export function render(el, b, world, point, markers, controls) {
       coast.scale.set(1.35, 0.76, 1.6);
       scene.add(coast);
     }
+    if (b.moored) {
+      box(0, 0.28, -2.45, 13, 0.48, 1.6, "#9a664b");
+      for (let i = 0; i < 40; i++)
+        box(
+          i * 0.325 - 6.33,
+          0.55,
+          -2.45,
+          0.315,
+          0.1,
+          1.63,
+          i % 2 ? teak : "#e9b983",
+        );
+      for (const x of [-5.8, -2, 2, 5.8]) {
+        rod(x, 0.58, -1.81, 1.22, 0.12, dark);
+        rod(x, 1.21, -1.81, 0.1, 0.13, white);
+      }
+      for (const sign of [-1, 1]) {
+        const a = new T.Vector3(sign * 3.9, 1.35, -0.7),
+          end = new T.Vector3(sign * 5.8, 0.85, -1.81);
+        const rope = new T.CylinderGeometry(0.032, 0.032, a.distanceTo(end), 6);
+        rope.applyQuaternion(
+          new T.Quaternion().setFromUnitVectors(
+            new T.Vector3(0, 1, 0),
+            end.clone().sub(a).normalize(),
+          ),
+        );
+        const mid = a.lerp(end, 0.5);
+        add(rope, white, mid.x, mid.y, mid.z);
+      }
+      const pier = finish();
+      pier.rotation.y = -0.51;
+      scene.add(pier);
+    }
     const shadow = new T.Mesh(
       new T.CircleGeometry(1, 32).rotateX(-Math.PI / 2).scale(5.8, 1, 1.85),
       new T.MeshBasicMaterial({
@@ -535,5 +568,180 @@ export function render(el, b, world, point, markers, controls) {
     renderer.dispose();
     renderer.forceContextLoss();
     el.replaceChildren();
+  };
+}
+
+// A short stretch of one fairway, centered on the reserved berth.
+export function marinaScene(el, b, neighbors, solo) {
+  const renderer = new T.WebGLRenderer({ antialias: true });
+  const gl = renderer.getContext(),
+    ext = gl.getExtension("WEBGL_debug_renderer_info");
+  const software =
+    ext &&
+    /swiftshader|llvmpipe/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL));
+  renderer.setPixelRatio(software ? 0.65 : Math.min(devicePixelRatio, 1.4));
+  el.replaceChildren(renderer.domElement);
+  const scene = new T.Scene(),
+    camera = new T.PerspectiveCamera(52, 1, 0.1, 220);
+  scene.background = new T.Color("#54c5ce");
+  scene.fog = new T.Fog("#bcebee", 66, 140);
+  scene.add(new T.HemisphereLight("#fffaf4", "#bae1fc", 2.1));
+  const sun = new T.DirectionalLight("#ffe8bf", 2.25);
+  sun.position.set(-15, 30, 8);
+  scene.add(sun);
+  const player = yacht(b);
+  scene.add(player);
+  const ocean = new T.PlaneGeometry(156, 190, 90, 100).rotateX(-Math.PI / 2);
+  const pos = ocean.attributes.position;
+  for (let i = 0; i < pos.count; i++)
+    pos.setY(i, 0.18 * Math.sin(i * 71.1 + i * i * 0.83));
+  ocean.computeVertexNormals();
+  scene.add(
+    new T.Mesh(
+      ocean,
+      new T.MeshPhongMaterial({
+        color: "#04869b",
+        flatShading: true,
+        shininess: 18,
+      }),
+    ),
+  );
+  const dir = b.berth % 2 === 0 ? 1 : -1;
+  const base = Math.floor(b.berth / 50) * 50,
+    row = Math.floor((b.berth - base) / 2);
+  const moored = [];
+  for (const side of [-1, 1]) {
+    box(side * 25, 0.32, 0, 2, 0.7, 160, teak);
+    for (let j = -7; j <= 7; j++) {
+      const z = j * 10,
+        index = base + 2 * (row - j) + (side < 0 ? 1 : 0);
+      box(side * 17, 0.34, z + 5, 14, 0.63, 1, teak);
+      for (let k = 0; k < 14; k++)
+        box(
+          side * (10.5 + k),
+          0.66,
+          z + 5,
+          0.96,
+          0.04,
+          0.92,
+          k % 2 ? "#edc497" : "#f0ce9f",
+        );
+      for (const x of [10.3, 23.6]) {
+        rod(side * x, 0.65, z + 5, 1.55, 0.21, dark);
+        rod(side * x, 1.46, z + 5, 0.15, 0.225, white);
+      }
+      if (!j && side === dir) continue;
+      const other =
+        index >= base && index < base + 50 ? neighbors.get(index) : null;
+      if (!other && (!solo || Math.abs(index) % 7 === 0)) continue;
+      moored.push({ side, z, other, index });
+    }
+  }
+  for (let i = 0; i < 600; i++)
+    box(
+      Math.sin(368 * i) * 40,
+      0.19,
+      Math.cos(i * 156) * 75,
+      0.25 + (i % 5) * 0.17,
+      0.015,
+      0.055,
+      "#8edee3",
+    );
+  for (let i = 0; i < 22; i++)
+    box(0, 0.22, 2 + i * 1.35, 0.14, 0.02, 0.7, "#c4ffff");
+  for (let i = 0; i < 8; i++)
+    box((i * 1.2 + 0.5) * dir, 0.21, 0, 0.65, 0.02, 0.15, "#c4ffff");
+  for (const z of [-4.42, 4.42])
+    box(17 * dir, 0.73, z, 14, 0.14, 0.16, "#faff31");
+  box(23.8 * dir, 0.78, 0, 0.24, 0.13, 9, "#faff31");
+  for (const { side, z, index, other } of moored) {
+    const c =
+      other?.color ||
+      ["#fffdf8", "#253c58", "#db7455", "#fffaf1", "#294e7a"][
+        Math.abs(index) % 5
+      ];
+    const x = side * 17,
+      l = other
+        ? Math.min(11, 7 + catalog[other.id].length / 14)
+        : 8 + (Math.abs(index) % 4);
+    const rot = side === 1 ? 0 : Math.PI;
+    layer(x, 0, l * 0.47, 1, 1.34, c, 1, 1.06, z, rot);
+    layer(x, 1, l * 0.5, 0.11, 1.41, white, 1, 1, z, rot);
+    layer(x, 1.11, l * 0.49, 0.08, 1.32, teak, 1, 1, z, rot);
+    layer(x, 1.2, l * 0.31, 0.84, 1.16, dark, 0.12, 0.81, z, rot);
+    layer(x - side * 0.4, 2.04, l * 0.32, 0.15, 1.23, white, 0.12, 1, z, rot);
+    layer(x - side * 0.38, 2.19, l * 0.2, 0.53, 1, dark, 0.2, 0.81, z, rot);
+    layer(x - side * 0.62, 2.72, l * 0.21, 0.19, 1.05, white, 0.18, 1, z, rot);
+    for (const j of [-1, 1]) {
+      box(x + side * l * 0.36, 1.28, z + j * 0.33, 1.32, 0.15, 0.55, white);
+      box(x + side * l * 0.31, 1.39, z + j * 0.33, 0.3, 0.12, 0.55, "#58c2ca");
+      for (let k = 0; k < 4; k++)
+        box(
+          x - l * 0.24 + k * l * 0.14,
+          0.64,
+          z + j * 1.395,
+          l * 0.1,
+          0.17,
+          0.07,
+          dark,
+        );
+    }
+    box(x - side * l * 0.49, 0.35, z, 0.82, 0.1, 2.25, teak);
+    rod(x, 3.52, z, 1.3, 0.08, dark);
+    if (other?.name || index % 3 === 0)
+      rock(x, 4.05, z, 0.35, 0.32, 0.35, white);
+  }
+  scene.add(finish());
+  const guide = new T.Mesh(
+    new T.PlaneGeometry(13, 8.5).rotateX(-Math.PI / 2),
+    new T.MeshBasicMaterial({
+      transparent: true,
+      opacity: 0.35,
+      color: 0x89ff49,
+    }),
+  );
+  guide.position.set(dir * 17, 0.23, 0);
+  scene.add(guide);
+  const shadow = new T.Mesh(
+    new T.CircleGeometry(1, 24).rotateX(-Math.PI / 2).scale(5.7, 1, 1.7),
+    new T.MeshBasicMaterial({
+      color: 0x003049,
+      transparent: true,
+      opacity: 0.42,
+    }),
+  );
+  scene.add(shadow);
+  return {
+    draw(p, now, ready) {
+      const w = el.clientWidth,
+        h = el.clientHeight;
+      if (camera.aspect !== w / h || !renderer.domElement.style.width) {
+        renderer.setSize(w, h);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+      }
+      const cx = p.x * 0.75 + dir * 2,
+        cz = p.z - 4;
+      const dist = Math.max(33, 33 / camera.aspect);
+      camera.position.set(cx, dist * 0.84, cz + dist * 0.54);
+      camera.lookAt(cx, 0, cz);
+      player.position.set(p.x, 0.22 + Math.sin(now * 0.002) * 0.04, p.z);
+      player.rotation.y = Math.PI / 2 - p.yaw;
+      shadow.position.set(p.x + 0.3, 0.2, p.z + 0.28);
+      shadow.rotation.y = player.rotation.y;
+      guide.material.opacity = ready
+        ? 0.7
+        : 0.34 + Math.sin(now * 0.004) * 0.09;
+      renderer.render(scene, camera);
+    },
+    dispose() {
+      scene.traverse((x) => {
+        x.geometry?.dispose();
+        x.material?.dispose();
+      });
+      renderer.dispose();
+      renderer.forceContextLoss();
+      el.replaceChildren();
+    },
   };
 }

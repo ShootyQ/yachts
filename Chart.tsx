@@ -1,3 +1,4 @@
+import { capacity, label } from "./marina";
 import React, { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -346,11 +347,12 @@ export function Chart({ fleet, boat, now, solo, focus, course, globe }) {
                 <>
                   <p>
                     {
-                      vessels.filter(
-                        (x) => x.to === active.name && !(x.end > now),
+                      fleet.filter(
+                        (x) =>
+                          x.to === active.name && Number.isInteger(x.berth),
                       ).length
                     }{" "}
-                    docked ·{" "}
+                    of {capacity.toLocaleString()} berths assigned ·{" "}
                     {
                       vessels.filter((x) => x.to === active.name && x.end > now)
                         .length
@@ -387,7 +389,11 @@ export function Chart({ fleet, boat, now, solo, focus, course, globe }) {
                         active.to +
                         " · ETA " +
                         new Date(active.end).toUTCString()
-                      : "Docked in " + active.to}
+                      : (active.moored ? "Docked · " : "At ") +
+                        active.to +
+                        (Number.isInteger(active.berth)
+                          ? " · " + label(active.berth)
+                          : "")}
                   </p>
                   {active.shared && (
                     <p>
