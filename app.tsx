@@ -30,6 +30,7 @@ import { render } from "./scene";
 import "@fontsource-variable/manrope";
 import "./style.css";
 import { engine } from "./engine";
+import { Chart } from "./Chart";
 const solo = import.meta.env.MODE === "pages";
 const config = solo
   ? { pay: false }
@@ -88,6 +89,7 @@ function App() {
   const [state, set] = useState(),
     [panel, open] = useState(""),
     [world, globe] = useState(false),
+    [chart, mapView] = useState(location.hash.startsWith("#voyage=")),
     [selected, select] = useState(""),
     [preview, view] = useState(null),
     [to, dest] = useState("Monaco"),
@@ -154,9 +156,31 @@ function App() {
       ? { ...b, end: 0 }
       : b;
   useEffect(() => {
+    function load() {
+      if (location.hash.startsWith("#voyage=")) {
+        close();
+        globe(false);
+        mapView(true);
+      }
+    }
+    window.addEventListener("hashchange", load);
+    return () => window.removeEventListener("hashchange", load);
+  }, []);
+  const mapped = chart && !!me;
+  useEffect(() => {
+    if (mapped) return;
     orbit(false);
     return render(el.current, display, world, s.point, markers, controls);
-  }, [world, display.id, display.color, b.uid, b.to, !!display.end, b.start]);
+  }, [
+    mapped,
+    world,
+    display.id,
+    display.color,
+    b.uid,
+    b.to,
+    !!display.end,
+    b.start,
+  ]);
   useEffect(() => {
     if (b.end && s.arrived) {
       notice("Arrived in " + b.to);
@@ -169,6 +193,7 @@ function App() {
   }
   function focus(x) {
     close();
+    mapView(false);
     select(x.uid);
     globe(false);
   }
@@ -183,20 +208,22 @@ function App() {
         location.assign(r.url);
         return;
       }
+      if (action !== "join") mapView(false);
       if (r.uid) select(r.uid);
       await refresh();
       close();
       globe(false);
-      notice(
-        {
-          join: "Welcome aboard",
-          buy: "Added to your fleet",
-          sail: "Course set for " + data.to,
-          edit: "Yacht updated",
-          vote: "Vote recorded",
-          enter: "Berth reserved",
-        }[action],
-      );
+      if (!(action === "join" && chart))
+        notice(
+          {
+            join: "Welcome aboard",
+            buy: "Added to your fleet",
+            sail: "Course set for " + data.to,
+            edit: "Yacht updated",
+            vote: "Vote recorded",
+            enter: "Berth reserved",
+          }[action],
+        );
     } catch (e) {
       notice(e.message);
     }
@@ -236,6 +263,24 @@ function App() {
   return (
     <main className={world ? "space" : ""}>
       <div id="scene" ref={el} />
+      {mapped && (
+        <Chart
+          fleet={fleet}
+          boat={b.mine ? b : own[0]}
+          now={now}
+          solo={solo}
+          focus={focus}
+          globe={() => {
+            mapView(false);
+            globe(true);
+          }}
+          course={(x) => {
+            if (!b.mine) select(own[0].uid);
+            dest(x);
+            open("Set course");
+          }}
+        />
+      )}
       <div ref={markers}>
         {world &&
           places.map((x) => (
@@ -280,17 +325,24 @@ function App() {
             <button
               key={name}
               className={
-                (name === "World" ? !panel : panel === name) ? "active" : ""
+                (
+                  name === "World"
+                    ? !panel && (mapped || world)
+                    : panel === name
+                )
+                  ? "active"
+                  : ""
               }
               onClick={() => {
                 if (name === "World") {
                   close();
-                  globe(!world);
+                  mapView(!mapped);
+                  globe(false);
                 } else show(name);
               }}
             >
               <Icon />
-              {name}
+              {name === "World" ? (mapped ? "Harbor" : "World map") : name}
             </button>
           ))}
         </nav>
@@ -305,7 +357,7 @@ function App() {
           )}
         </button>
       </header>
-      {!world && (
+      {!world && !mapped && (
         <div className="location">
           <MapPin />
           {s.arrived ? b.to : "At sea"}
@@ -314,7 +366,7 @@ function App() {
           {seconds} UTC
         </div>
       )}
-      {!panel && me && (
+      {!panel && me && !mapped && (
         <>
           <section className="card">
             <label>
@@ -359,7 +411,7 @@ function App() {
           <div className="tools">
             <button
               title={world ? "Harbor view" : "World map"}
-              onClick={() => globe(!world)}
+              onClick={() => (world ? globe(false) : mapView(true))}
             >
               {world ? <Anchor /> : <Globe2 />}
             </button>
@@ -522,6 +574,7 @@ function App() {
                   key={x.id}
                   className="row"
                   onClick={() => {
+                    mapView(false);
                     view(x.id);
                     globe(false);
                   }}

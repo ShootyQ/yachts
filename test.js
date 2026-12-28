@@ -42,3 +42,21 @@ test("solo fleet survives a browser storage round trip", async () => {
   assert.equal(state.users[0].fleet[0].to, "Miami");
   assert.ok(state.users[0].fleet[0].end > state.t);
 });
+
+import { readVoyage, traffic } from "./traffic.js";
+test("shared tracks carry only validated display data", () => {
+  const now = Date.now();
+  for (const boat of traffic(now)) {
+    const shared = readVoyage(
+      "#voyage=" + encodeURIComponent(JSON.stringify({ ...boat, mine: true })),
+    );
+    assert.ok(shared.shared && !shared.mine);
+    assert.deepEqual(position(shared, now).point, position(boat, now).point);
+  }
+  for (const bad of [
+    "#voyage=%",
+    "",
+    '#voyage={"to":"__proto__","id":0,"name":"x"}',
+  ])
+    assert.equal(readVoyage(bad), undefined);
+});

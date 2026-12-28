@@ -25,3 +25,11 @@ This is a playable development build. The fleet and show history are public in g
 ## GitHub Pages
 
 [Play the solo demo](https://shootyq.github.io/yachts/). The Pages workflow publishes dist-pages on pushes to main. Build locally with `npm run pages`. This build uses the same simulation with browser-local storage. Inventory, events and serial numbers are local to that browser. No payments or connections to the multiplayer service are made.
+
+### World map
+
+Launch a starter yacht, then choose **World map**. Drag to pan, pinch or scroll to zoom, and select a numbered marker to browse a cluster. Search for a port or captain via the counts at the top left. Choose a port to preview the route and plan a voyage. Use **Globe** to return to the 3D map.
+
+The server shows current fleet data for all players. In the Pages demo, orange traffic is simulated and can be hidden. Locate your yacht with the crosshair and choose **Share voyage** to copy an itinerary. The fragment contains the yacht name, model, destination, departure time and waypoints. It is an unverified snapshot, independent of the multiplayer server. Opening the link calculates the position on that itinerary. Redirecting a vessel requires sharing a fresh link.
+
+Run `node map-check.mjs` against the Pages preview on port 4173 and `node multiplayer-map.mjs` against a clean server on port 3101 for browser checks.

@@ -1,0 +1,175 @@
+.chart,
+.ocean {
+  position: absolute;
+  inset: 0;
+}
+.chart {
+  isolation: isolate;
+  overflow: hidden;
+  z-index: 1;
+  background: #105478;
+}
+.chart .ocean {
+  background: linear-gradient(110deg, #10466b, #11708a);
+  z-index: 0;
+}
+.chart .ocean canvas {
+  max-width: none;
+}
+.chart .buoy {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 30px;
+  height: 30px;
+  display: flex;
+  gap: 0;
+  border-radius: 50%;
+  padding: 0;
+  box-shadow: 0 2px 8px #00213e55;
+  border: 2px solid white;
+  background: #7054bd;
+  color: white;
+}
+.chart .buoy svg {
+  width: 15px;
+  height: 15px;
+}
+.chart .buoy.mine {
+  background: #00ab8f;
+  box-shadow:
+    0 0 0 6px #47ffc752,
+    0 3px 7px #1236;
+}
+.chart .buoy.port {
+  background: white;
+  color: #125879;
+}
+.chart .buoy.demo {
+  background: #efab43;
+  color: #142f44;
+}
+.buoy em {
+  position: absolute;
+  right: -7px;
+  top: -8px;
+  background: #132b43;
+  color: white;
+  font: 700 11px sans-serif;
+  padding: 3px 5px;
+  border-radius: 12px;
+}
+.buoy strong {
+  position: absolute;
+  top: 31px;
+  background: #0e304beb;
+  color: white;
+  border-radius: 6px;
+  padding: 3px 7px;
+  font-size: 11px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.chart .buoy:hover,
+.chart .buoy:focus {
+  z-index: 2;
+  outline: 3px solid #ffce71;
+}
+.chartbar,
+.legend,
+.chartTools {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 16px;
+  background: white;
+  box-shadow: 0 4px 18px #0002;
+}
+.chartbar {
+  top: 94px;
+  left: 28px;
+}
+.chartbar button,
+.legend button {
+  font-size: 12px;
+}
+.legend {
+  bottom: 26px;
+  left: 28px;
+  padding: 4px 14px;
+  gap: 14px;
+  font-size: 12px;
+  min-height: 44px;
+}
+.legend span:first-child {
+  color: #008974;
+}
+.legend span:last-child {
+  color: #7054bd;
+}
+.legend button {
+  color: #94601a;
+  padding: 9px 0;
+}
+.chartTools {
+  right: 28px;
+  bottom: 26px;
+  flex-direction: column;
+}
+.chartTools button {
+  padding: 13px;
+}
+.chartDetail {
+  overflow-wrap: anywhere;
+}
+.chartDetail h2 {
+  font-size: 21px;
+}
+@media (max-width: 880px) {
+  .chartbar {
+    top: 117px;
+    left: 12px;
+  }
+  .chartTools {
+    bottom: 72px;
+    right: 12px;
+  }
+  .chartTools button {
+    padding: 10px;
+  }
+  .legend {
+    left: 12px;
+    bottom: 14px;
+    gap: 10px;
+  }
+  nav button:first-child svg {
+    display: none;
+  }
+  nav button {
+    font-size: 11px;
+    padding: 10px 7px;
+  }
+}
+.oceanText {
+  position: absolute;
+  color: #d4f6ff99;
+  letter-spacing: 2px;
+  font-size: 10px;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+@media (max-width: 700px) {
+  .oceanText {
+    display: none;
+  }
+}
+.chartDetail {
+  background: white;
+}
+.chartDetail p {
+  overflow-wrap: anywhere;
+}
+.chart .buoy.other {
+  background: #7054bd;
+}

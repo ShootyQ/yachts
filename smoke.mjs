@@ -30,7 +30,8 @@ try {
   await click("My fleet");
   await page.waitForTimeout(1800);
   await page.screenshot({ path: "/tmp/mobile.jpg" });
-  await click("World");
+  await click("World map");
+  await click("Globe");
   await page.waitForTimeout(2000);
   await page.screenshot({ path: "/tmp/globe.jpg" });
 } finally {
